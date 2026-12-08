@@ -1058,10 +1058,12 @@ export const createChaiMethods: (
       ) => {
         const mods = modifiers || " to"
         executeChaiAssertion(
-          () =>
-            chai
-              .expect(value)
-              .to.have.deep.own.property(property, propertyValue),
+          () => {
+            applyModifiers(value, String(mods)).own.property(
+              property,
+              propertyValue
+            )
+          },
           buildMessage(value, String(mods), `property '${property}'`, [
             propertyValue,
           ])
