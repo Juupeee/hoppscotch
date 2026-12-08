@@ -124,11 +124,14 @@ export const testDescriptorParser = (
   pipe(
     /**
      * Generate single TestReport from given testDescriptor.
-     * Skip "root" descriptor to avoid showing synthetic top-level test.
+     * The sandbox records assertions written outside a `pw.test` block on the
+     * synthetic "root" descriptor. Keep them, otherwise a failing top-level
+     * assertion is never reported and the run still exits successfully. An
+     * empty root (no top-level assertions) still produces no report.
      */
     testDescriptor,
     ({ expectResults, descriptor }) =>
-      A.isNonEmpty(expectResults) && descriptor !== "root"
+      A.isNonEmpty(expectResults)
         ? pipe(
             expectResults,
             A.reduce({ failed: 0, passed: 0 }, (prev, { status }) =>
@@ -144,7 +147,8 @@ export const testDescriptorParser = (
               <TestReport>{
                 failed,
                 passed,
-                descriptor,
+                descriptor:
+                  descriptor === "root" ? "Top-level assertions" : descriptor,
                 expectResults,
               },
             Array.of
